@@ -1,0 +1,2 @@
+D:/Blaza-App/apps/mobile_employee/android/app/.cxx/release/676m2011/x86_64/CMakeFiles/edit_cache.dir
+D:/Blaza-App/apps/mobile_employee/android/app/.cxx/release/676m2011/x86_64/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,9 @@
+{
+  "name": "Blaza Admin",
+  "short_name": "Blaza Admin",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2E7D32",
+  "description": "Internal admin dashboard for Blaza Cafe & Restaurant."
+}

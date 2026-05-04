@@ -1,0 +1,12 @@
+name: blaza_core
+description: Shared models and utilities for Blaza Staff apps
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  meta: ^1.15.0
+
+dev_dependencies:
+  test: ^1.25.0

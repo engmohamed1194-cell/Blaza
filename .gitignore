@@ -1,0 +1,27 @@
+### Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
+.vscode/
+
+### Firebase
+firebase/functions/node_modules/
+firebase/functions/lib/
+firebase/functions/.env
+
+### OS
+Thumbs.db
+Desktop.ini
+
+### Secrets
+*.jks
+*.keystore
+key.properties
+**/google-services.json
+!apps/mobile_employee/android/app/google-services.json
+**/GoogleService-Info.plist
+

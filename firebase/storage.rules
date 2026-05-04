@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // payslips/{tenantId}/{employeeUid}/{month}.pdf
+    match /payslips/{tenantId}/{employeeUid}/{month} {
+      allow read: if request.auth != null
+        && (
+          request.auth.token.admin == true
+          || (
+            request.auth.token.employee == true
+            && request.auth.uid == employeeUid
+          )
+          || (
+            request.auth.token.manager == true
+            && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.branchId
+              == firestore.get(/databases/(default)/documents/users/$(employeeUid)).data.branchId
+          )
+        );
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

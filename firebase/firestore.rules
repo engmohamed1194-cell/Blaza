@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+    function isManager() {
+      return isSignedIn() && request.auth.token.manager == true;
+    }
+    function isEmployee() {
+      return isSignedIn() && request.auth.token.employee == true;
+    }
+    function sameUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function myUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function managerSameBranchAsUser(otherUid) {
+      return isManager()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/users/$(otherUid))
+        && myUser().branchId == get(/databases/$(database)/documents/users/$(otherUid)).data.branchId;
+    }
+    function managerSameBranchAsResourceBranch(branchId) {
+      return isManager() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && myUser().branchId == branchId;
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if isAdmin() || isManager() || isEmployee();
+      allow write: if isAdmin();
+    }
+
+    match /branches/{branchId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if sameUid(uid) || isAdmin() || managerSameBranchAsUser(uid);
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+        || (sameUid(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fcmTokens', 'lastSeenAt', 'displayName', 'phone']));
+      allow delete: if isAdmin();
+    }
+
+    match /attendanceRecords/{recordId} {
+      allow read: if isAdmin()
+        || (isManager() && resource.data.branchId == myUser().branchId)
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /attendanceDays/{dayId} {
+      allow read: if isAdmin()
+        || (isManager() && resource.data.branchId == myUser().branchId)
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /adjustments/{adjId} {
+      allow read: if isAdmin()
+        || (isManager() && managerSameBranchAsUser(resource.data.uid))
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /penaltyRules/{ruleId} {
+      allow read: if isAdmin() || isManager();
+      allow write: if isAdmin();
+    }
+
+    match /payrollRuns/{runId} {
+      allow read: if isAdmin() || isManager();
+      allow write: if isAdmin();
+    }
+
+    match /payslips/{payslipId} {
+      allow read: if isAdmin()
+        || (isManager() && managerSameBranchAsUser(resource.data.uid))
+        || (isEmployee() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /attendanceIdempotency/{id} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
